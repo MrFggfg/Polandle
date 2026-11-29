@@ -49,6 +49,10 @@
                         <input type="radio" name="map-mode" value="challenge">
                         <span>Wyzwanie (60 s)</span>
                     </label>
+                    <label class="map-mode-option">
+                        <input type="radio" name="map-mode" value="hard">
+                        <span>Trudny</span>
+                    </label>
                 </div>
 
                 <button type="button" id="new-map-button" class="map-action-button">Losuj mapke</button>
@@ -69,14 +73,62 @@
                 <p id="map-progress" class="map-progress" aria-live="polite">Wybierz pule i rozpocznij gre.</p>
 
                 <div class="map-guess-row">
+                    <button type="button" id="map-hints-button" class="icon-button" aria-label="Otworz Ksiege Wskazowek (nazwy map, kierunki, poziomy)">
+                        <img src="images/podpowiedz1.png" alt="" aria-hidden="true">
+                    </button>
                     <label for="map-guess-input" class="sr-only">Nazwa mapy</label>
                     <input id="map-guess-input" type="text" placeholder="Wpisz nazwe mapy..." autocomplete="off" spellcheck="false">
                     <button id="map-submit-button" type="button" class="map-action-button">Sprawdz</button>
                 </div>
                 <button type="button" id="map-giveup-button" class="map-action-button map-giveup-button">Poddaj sie</button>
+
+                <div id="map-win-message" class="win-message hidden" role="status" aria-live="polite">
+                    <h2>Gratulacje!</h2>
+                    <p>Odgadles mape: <strong id="map-win-name">...</strong></p>
+                    <p id="map-win-tries" class="win-stats"></p>
+                    <button type="button" id="map-next-button" class="map-action-button">Losuj nastepna mape</button>
+                </div>
+
+                <div id="map-word-feedback" class="map-word-feedback hidden" aria-live="polite"></div>
                 <p id="map-status" class="map-status" role="status" aria-live="polite"></p>
             </section>
         </main>
+    </div>
+
+    <!-- Modal: Ksiega Wskazowek -->
+    <div id="map-hints-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="map-hints-title" hidden>
+        <div class="modal-glass-box">
+            <button type="button" id="map-hints-close" class="close-btn" aria-label="Zamknij Ksiege Wskazowek">&times;</button>
+            <h2 id="map-hints-title">Ksiega Wskazowek</h2>
+            <div class="modal-content-scroll">
+                <div class="stats-group">
+                    <p class="stats-label">Kierunki swiata</p>
+                    <div class="map-hints-legend">
+                        <span class="hint-chip"><b>n</b> — polnoc</span>
+                        <span class="hint-chip"><b>s</b> — poludnie</span>
+                        <span class="hint-chip"><b>e</b> — wschod</span>
+                        <span class="hint-chip"><b>w</b> — zachod</span>
+                        <span class="hint-chip"><b>ne</b> — polnocny wschod</span>
+                        <span class="hint-chip"><b>nw</b> — polnocny zachod</span>
+                        <span class="hint-chip"><b>se</b> — poludniowy wschod</span>
+                        <span class="hint-chip"><b>sw</b> — poludniowy zachod</span>
+                        <span class="hint-chip"><b>c</b> — centrum</span>
+                    </div>
+                </div>
+                <div class="stats-group">
+                    <p class="stats-label">Poziomy map</p>
+                    <div class="map-hints-legend">
+                        <span class="hint-chip"><b>0</b> — poziom powierzchniowy (mapy gorne)</span>
+                        <span class="hint-chip"><b>1 / 2 / 3...</b> — kolejne pietra podziemi (mapy dolne)</span>
+                        <span class="hint-chip"><b>2 / 3</b> po kierunku — druga/czwarta czesc obszaru</span>
+                    </div>
+                </div>
+                <div class="stats-group">
+                    <p class="stats-label">Regiony (nazwy map)</p>
+                    <div id="map-hints-regions" class="stats-grid"></div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="js/mapy.js" defer></script>

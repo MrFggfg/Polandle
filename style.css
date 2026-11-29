@@ -1489,6 +1489,71 @@ td.col-wzmacnia .badge {
     display: none;
 }
 
+/* --- Tryb trudny: podswietlane slowa --- */
+.map-word-feedback {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 12px auto 0;
+    max-width: 430px;
+}
+
+.map-word-feedback.hidden {
+    display: none;
+}
+
+.word-chip {
+    display: inline-block;
+    min-width: 26px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.word-hit {
+    background: rgba(80, 250, 123, 0.18);
+    border-color: #50fa7b;
+    color: #50fa7b;
+    font-weight: bold;
+}
+
+.word-miss {
+    background: rgba(255, 255, 255, 0.05);
+    color: #888;
+}
+
+/* --- Ksiega Wskazowek (mapy) --- */
+.map-hints-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hint-chip {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.88rem;
+    color: #ddd;
+}
+
+.hint-chip b {
+    color: var(--accent-color);
+}
+
+#map-hints-regions .stat-item {
+    text-transform: capitalize;
+}
+
+.map-guess-row .icon-button {
+    flex: 0 0 auto;
+}
+
 .map-pool-panel > .map-action-button {
     display: block;
     margin: 10px auto 0;

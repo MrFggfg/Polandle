@@ -67,12 +67,17 @@ W obu wariantach Twoje wyniki, serie zwycięstw i historia prób zapisują się 
 
 Nie musisz się martwić wielkimi literami ani polskimi znakami — gra i tak zrozumie. Możesz też wpisać tylko fragment nazwy (od 4 znaków) albo samą nazwę pliku mapy.
 
-**Wybór map** – przed grą zaznaczasz, z jakich zbiorów mają być losowane mapki: mapy górne, mapy dolne lub pomieszczenia. Dotyczy to **trybu klasycznego** — w trybie wyzwania mapy losowane są ze wszystkich zbiorów.
+**Wybór map** – przed grą zaznaczasz, z jakich zbiorów mają być losowane mapki: mapy górne, mapy dolne lub pomieszczenia. Dotyczy to **trybu klasycznego i trudnego** — w trybie wyzwania mapy losowane są ze wszystkich zbiorów.
 
-**Dwa tryby zabawy:**
+**Trzy tryby zabawy:**
 
 - **Klasyczny** – spokojne zgadywanie bez limitu czasu. Mapy losowane są z zaznaczonych zbiorów. Możesz w nieskończoność losować kolejne mapki przyciskiem „Losuj mapkę" i odkrywać je w swoim tempie. Jeśli utkniesz, przycisk „Poddaj się" odsłoni całą mapę i pokaże jej nazwę.
 - **Wyzwanie (60 s)** – masz **60 sekund**, żeby odgadnąć jak najwięcej map! Mapy losowane są **ze wszystkich zbiorów** (zaznaczenia nie mają tu znaczenia). Za każdą poprawną odpowiedź zdobywasz punkt, a od razu pojawia się kolejna mapka. Błędne odpowiedzi nadal odsłaniają fragment mapy. Na górze widzisz odliczanie czasu, liczbę trafień i swój rekord. Gdy czas minie, gra pokazuje wynik — jeśli pobijesz swój rekord, pojawi się specjalna gratulacja! Przyciskiem „Start wyzwania" (potem „Zagraj ponownie") rozpoczniesz kolejną próbę.
+- **Trudny** – dla prawdziwych wyjadaczy! Musisz wpisać **całą pełną nazwę** mapy (skróty i fragmenty nie działają). Pod spodem widać tyle pól, ile słów ma nazwa — za każdą próbą **trafione słowa podświetlają się na zielono**, a brakujące pokazują znak „?". To świetna zabawa w dedukcję: odkrywasz nazwę słowo po słowie.
+
+**Księga Wskazówek** – przycisk z ikoną książki (obok pola wpisywania) otwiera ściągawkę, która wyjaśnia, jak czytać nazwy map: **kierunki świata** (n, s, e, w, ne, nw, se, sw, c), **poziomy** map (0 = powierzchnia, 1/2/3… = piętra podziemi) oraz listę **regionów** występujących w grze. To nieoceniona pomoc, gdy nie wiesz, od czego zacząć.
+
+**Po odgadnięciu mapy** (w trybie klasycznym i trudnym) pojawia się napis **„Gratulacje!"** z nazwą rozwiązania oraz przyciskiem **„Losuj następną mapę"** (działa też klawisz Enter).
 
 ## Bestiariusz i Księga Przedmiotów
 

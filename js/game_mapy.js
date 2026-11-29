@@ -24,7 +24,9 @@
         timeLeft: CHALLENGE_SECONDS,
         timerId: null,
         best: 0,
-        bestAtStart: 0
+        bestAtStart: 0,
+        correctWords: new Set(),
+        roundGuesses: 0
     };
 
     const image = document.getElementById("map-image");
@@ -40,6 +42,15 @@
     const challengeBest = document.getElementById("challenge-best");
     const status = document.getElementById("map-status");
     const progress = document.getElementById("map-progress");
+    const wordFeedback = document.getElementById("map-word-feedback");
+    const winMessage = document.getElementById("map-win-message");
+    const winName = document.getElementById("map-win-name");
+    const winTries = document.getElementById("map-win-tries");
+    const nextButton = document.getElementById("map-next-button");
+    const hintsButton = document.getElementById("map-hints-button");
+    const hintsModal = document.getElementById("map-hints-modal");
+    const hintsClose = document.getElementById("map-hints-close");
+    const hintsRegions = document.getElementById("map-hints-regions");
 
     function loadBest() {
         const raw = Number(localStorage.getItem(CHALLENGE_BEST_KEY));
@@ -101,6 +112,44 @@
         const revealed = revealStart + state.wrongAnswers * revealStep;
         progress.textContent = `Bledne odpowiedzi: ${state.wrongAnswers}. Odkryty promien: ${revealed}px.`;
         setReveal(revealed);
+    }
+
+    // --- Tryb trudny: podswietlanie trafionych slow ---
+    function targetWords() {
+        if (!state.target) return [];
+        return normalize(state.target.name).split(" ").filter(Boolean);
+    }
+
+    function renderWordFeedback() {
+        if (!wordFeedback) return;
+        if (state.mode !== "hard" || !state.target) {
+            wordFeedback.classList.add("hidden");
+            wordFeedback.innerHTML = "";
+            return;
+        }
+        const words = targetWords();
+        wordFeedback.innerHTML = words.map(word => {
+            const hit = state.correctWords.has(word);
+            return `<span class="word-chip ${hit ? "word-hit" : "word-miss"}">${hit ? escapeHtml(word) : "?"}</span>`;
+        }).join("");
+        wordFeedback.classList.remove("hidden");
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // Sprawdza, ktore slowa z proby sa poprawne; zapisuje trafione.
+    function collectCorrectWords(guess) {
+        const guessWords = new Set(normalize(guess).split(" ").filter(Boolean));
+        targetWords().forEach(word => {
+            if (guessWords.has(word)) state.correctWords.add(word);
+        });
     }
 
     function stopTimer() {
@@ -180,7 +229,7 @@
     }
 
     function setMode(mode) {
-        state.mode = mode === "challenge" ? "challenge" : "classic";
+        state.mode = mode === "challenge" ? "challenge" : (mode === "hard" ? "hard" : "classic");
         applyMode();
         if (state.mode === "challenge") {
             startChallenge();
@@ -214,19 +263,24 @@
 
         state.target = pool[Math.floor(Math.random() * pool.length)];
         state.wrongAnswers = 0;
+        state.correctWords = new Set();
+        state.roundGuesses = 0;
         state.revealX = Math.round(18 + Math.random() * 64);
         state.revealY = Math.round(18 + Math.random() * 64);
         state.gameOver = false;
         input.disabled = false;
         submitButton.disabled = false;
         if (giveUpButton) giveUpButton.disabled = false;
+        if (winMessage) winMessage.classList.add("hidden");
         input.value = "";
+        input.placeholder = state.mode === "hard" ? "Wpisz pelna nazwe mapy..." : "Wpisz nazwe mapy...";
         status.textContent = `Wylosowano z puli: ${poolLabels[state.target.pool]}.`;
         image.alt = "Zakryty fragment mapy";
         image.classList.add("map-image-loading", "map-image-resetting");
         setReveal(revealStart);
         image.src = getMapPath(state.target);
         updateProgress();
+        renderWordFeedback();
         input.focus();
     }
 
@@ -237,6 +291,34 @@
 
         const answer = normalize(state.target.name);
         const fileAnswer = normalize(state.target.file.replace(/\.png$/i, ""));
+
+        // Tryb trudny: wymagana pelna nazwa; trafione slowa podswietlamy.
+        if (state.mode === "hard") {
+            state.roundGuesses += 1;
+            if (guess === answer || guess === fileAnswer) {
+                const solvedName = state.target.name;
+                startRound();
+                status.textContent = `Dobrze! To mapa: ${solvedName}. Losuje kolejna...`;
+                return;
+            }
+            collectCorrectWords(guess);
+            // Gdy wszystkie slowa nazwy zostaly trafione – od razu kolejna mapa.
+            const allWords = targetWords();
+            const allHit = allWords.length > 0 && allWords.every(w => state.correctWords.has(w));
+            if (allHit) {
+                startRound();
+                status.textContent = "Dobrze! Wszystkie slowa trafione. Losuje kolejna...";
+                return;
+            }
+            renderWordFeedback();
+            state.wrongAnswers += 1;
+            input.value = "";
+            updateProgress();
+            status.textContent = "Nie tym razem. Trafione slowa podswietlone na zielono.";
+            input.focus();
+            return;
+        }
+
         if (guess === answer || guess === fileAnswer || answer.includes(guess) && guess.length >= 4) {
             const solvedName = state.target.name;
 
@@ -253,17 +335,35 @@
                 return;
             }
 
-            // Tryb klasyczny: po trafieniu od razu losujemy kolejna mape.
-            startRound();
-            status.textContent = `Dobrze! To mapa: ${solvedName}. Losuje kolejna...`;
+            // Tryb klasyczny: pokaz gratulacje i przycisk kolejnej mapy.
+            state.roundGuesses += 1;
+            showWin();
             return;
         }
 
+        state.roundGuesses += 1;
         state.wrongAnswers += 1;
         input.value = "";
         updateProgress();
         status.textContent = "Nie tym razem. Odkryto kolejny fragment mapy.";
         input.focus();
+    }
+
+    function showWin() {
+        state.gameOver = true;
+        input.disabled = true;
+        submitButton.disabled = true;
+        if (giveUpButton) giveUpButton.disabled = true;
+        image.style.clipPath = "circle(150% at 50% 50%)";
+        image.style.webkitClipPath = "circle(150% at 50% 50%)";
+        image.alt = `Mapa: ${state.target.name}`;
+        if (winName) winName.textContent = state.target.name;
+        if (winTries) {
+            const n = state.roundGuesses;
+            winTries.textContent = `Zgadles za ${n} razem (proby: ${n}).`;
+        }
+        if (winMessage) winMessage.classList.remove("hidden");
+        status.textContent = "";
     }
 
     function giveUp() {
@@ -294,16 +394,54 @@
     if (newMapButton) newMapButton.addEventListener("click", startRound);
     if (challengeStartButton) challengeStartButton.addEventListener("click", startChallenge);
     if (giveUpButton) giveUpButton.addEventListener("click", giveUp);
+    if (nextButton) nextButton.addEventListener("click", startRound);
     submitButton.addEventListener("click", submitGuess);
+
+    // --- Ksiega Wskazowek (modal) ---
+    function openHints() {
+        if (!hintsModal) return;
+        hintsModal.classList.remove("hidden");
+        hintsModal.removeAttribute("hidden");
+        hintsModal.classList.add("active");
+        if (hintsClose) hintsClose.focus();
+    }
+    function closeHints() {
+        if (!hintsModal) return;
+        hintsModal.classList.remove("active");
+        hintsModal.classList.add("hidden");
+        hintsModal.setAttribute("hidden", "true");
+        if (hintsButton) hintsButton.focus();
+    }
+    if (hintsButton) hintsButton.addEventListener("click", openHints);
+    if (hintsClose) hintsClose.addEventListener("click", closeHints);
+    if (hintsModal) hintsModal.addEventListener("click", e => { if (e.target === hintsModal) closeHints(); });
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && hintsModal && hintsModal.classList.contains("active")) closeHints();
+    });
+
+    function populateHintRegions() {
+        if (!hintsRegions || typeof mapPools === "undefined") return;
+        const regions = new Set();
+        Object.keys(mapPools).forEach(pool => {
+            (mapPools[pool] || []).forEach(map => {
+                const first = normalize(map.name).split(" ")[0];
+                if (first) regions.add(first);
+            });
+        });
+        hintsRegions.innerHTML = Array.from(regions).sort().map(r =>
+            `<span class="stat-item">${escapeHtml(r)}</span>`
+        ).join("");
+    }
+    populateHintRegions();
     input.addEventListener("keydown", event => {
         if (event.key === "Enter") submitGuess();
     });
 
-    // Tryb klasyczny: po zakonczeniu rundy (trafienie/poddanie) nacisnij
+    // Tryb klasyczny/trudny: po zakonczeniu rundy (trafienie/poddanie) nacisnij
     // Enter, aby wylosowac kolejna mape.
     document.addEventListener("keydown", event => {
         if (event.key !== "Enter") return;
-        if (state.mode !== "classic" || !state.gameOver) return;
+        if (state.mode === "challenge" || !state.gameOver) return;
         event.preventDefault();
         startRound();
     });
